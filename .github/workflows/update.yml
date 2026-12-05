@@ -1,0 +1,78 @@
+name: Auto-update PKGBUILD
+
+on:
+  schedule:
+    # Run once daily (UTC). Public repo standard runners are free; no-op runs take ~5s.
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Optional upstream release tag (e.g. v1.7.6); empty checks latest'
+        required: false
+        default: ''
+      force:
+        description: 'Force update even if version is equal or older'
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-pkgbuild
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check upstream release and update PKGBUILD
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_FORCE: ${{ inputs.force }}
+        run: |
+          args=()
+          if [[ -n "$INPUT_TAG" ]]; then
+            args+=(--tag "$INPUT_TAG")
+          fi
+          if [[ "$INPUT_FORCE" == "true" ]]; then
+            args+=(--force)
+          fi
+          python3 .github/scripts/update-pkgbuild.py "${args[@]}"
+
+      - name: Regenerate .SRCINFO
+        if: steps.check.outputs.updated == 'true'
+        run: |
+          docker run --rm \
+            --user 65534:65534 \
+            -e BUILDDIR=/tmp \
+            -e PKGDEST=/tmp \
+            -e SRCDEST=/tmp \
+            -v "$PWD:/pkg:ro" \
+            -w /pkg \
+            archlinux:base \
+            makepkg --printsrcinfo > .SRCINFO.tmp
+          test -s .SRCINFO.tmp
+          mv .SRCINFO.tmp .SRCINFO
+
+      - name: Commit and push changes
+        if: steps.check.outputs.updated == 'true'
+        env:
+          NEW_VER: ${{ steps.check.outputs.new_version }}
+          RELEASE_URL: ${{ steps.check.outputs.release_url }}
+        run: |
+          if git diff --quiet PKGBUILD .SRCINFO; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add PKGBUILD .SRCINFO
+          git commit -m "chore: update to v${NEW_VER}" -m "Upstream release: ${RELEASE_URL}"
+          git push
