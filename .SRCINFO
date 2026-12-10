@@ -1,6 +1,6 @@
 pkgbase = deeptutor-bin
 	pkgdesc = DeepTutor's local runtime in a native desktop window (prebuilt binary)
-	pkgver = 1.7.5
+	pkgver = 1.7.6
 	pkgrel = 1
 	url = https://github.com/HKUDS/DeepTutor
 	arch = x86_64
@@ -36,12 +36,12 @@ pkgbase = deeptutor-bin
 	provides = open-deeptutor
 	conflicts = deeptutor
 	conflicts = open-deeptutor
-	noextract = Open-DeepTutor-Linux-v1.7.5.deb
+	noextract = Open-DeepTutor-Linux-v1.7.6.deb
 	options = !strip
 	options = !debug
 	source = open-deeptutor.sh
 	sha256sums = df0e8c0b21b01840f8676bab276760edf99ce930debaa693dd97c373be3ddb0a
-	source_x86_64 = Open-DeepTutor-Linux-v1.7.5.deb::https://github.com/HKUDS/DeepTutor/releases/download/v1.7.5/Open-DeepTutor-Linux-v1.7.5.deb
-	sha256sums_x86_64 = a4f9c47208e5b1b9e9f23ebee80f9da8fc4ef5c45003e44b2727ece9030aa769
+	source_x86_64 = Open-DeepTutor-Linux-v1.7.6.deb::https://github.com/HKUDS/DeepTutor/releases/download/v1.7.6/Open-DeepTutor-Linux-v1.7.6.deb
+	sha256sums_x86_64 = 0fae77c577d30f97b28c375fb2278681f93038f247f77ba5c468f39addb1330f
 
 pkgname = deeptutor-bin

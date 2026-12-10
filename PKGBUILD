@@ -2,7 +2,7 @@
 
 pkgname=deeptutor-bin
 _pkgname=open-deeptutor
-pkgver=1.7.5
+pkgver=1.7.6
 pkgrel=1
 pkgdesc="DeepTutor's local runtime in a native desktop window (prebuilt binary)"
 arch=('x86_64')
@@ -46,7 +46,7 @@ source=("${_pkgname}.sh")
 source_x86_64=("Open-DeepTutor-Linux-v${pkgver}.deb::https://github.com/HKUDS/DeepTutor/releases/download/v${pkgver}/Open-DeepTutor-Linux-v${pkgver}.deb")
 noextract=("Open-DeepTutor-Linux-v${pkgver}.deb")
 sha256sums=('df0e8c0b21b01840f8676bab276760edf99ce930debaa693dd97c373be3ddb0a')
-sha256sums_x86_64=('a4f9c47208e5b1b9e9f23ebee80f9da8fc4ef5c45003e44b2727ece9030aa769')
+sha256sums_x86_64=('0fae77c577d30f97b28c375fb2278681f93038f247f77ba5c468f39addb1330f')
 
 package() {
     bsdtar -xOf "${srcdir}/Open-DeepTutor-Linux-v${pkgver}.deb" 'data.tar*' \
